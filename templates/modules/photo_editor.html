@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Editor - Multi Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-yellow-50 to-orange-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header with Back Button -->
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-2xl shadow-lg flex items-center justify-center mr-4">
+                    <i class="fas fa-edit text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Professional Photo Editor</h1>
+                    <p class="text-gray-600">Advanced photo editing with filters, adjustments, and professional tools</p>
+                </div>
+            </div>
+            <a href="{{ url_for('index') }}" 
+               class="bg-white text-yellow-600 px-6 py-3 rounded-lg font-semibold hover:bg-yellow-50 transition-colors duration-200 border border-yellow-200 flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="max-w-7xl mx-auto">
+            <!-- Main Editor Card -->
+            <div class="bg-white rounded-2xl shadow-xl border border-yellow-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-yellow-500 to-yellow-600 px-6 py-4">
+                    <h2 class="text-xl font-semibold text-white flex items-center justify-between">
+                        <span>
+                            <i class="fas fa-sliders-h mr-3"></i>
+                            Photo Editor
+                        </span>
+                        <span class="text-sm bg-yellow-400 px-2 py-1 rounded-full">PRO</span>
+                    </h2>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Upload Section -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Upload Photo</label>
+                        <div class="border-2 border-dashed border-yellow-200 rounded-xl p-8 text-center hover:border-yellow-300 transition-colors duration-200 bg-yellow-50/50">
+                            <i class="fas fa-cloud-upload-alt text-yellow-400 text-4xl mb-4"></i>
+                            <p class="text-gray-600 mb-2 text-lg">Drag & drop your photo here</p>
+                            <p class="text-sm text-gray-500 mb-6">Supports JPG, PNG, BMP, TIFF, WEBP</p>
+                            
+                            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.tiff,.tif,.webp" class="hidden">
+                            <button onclick="document.getElementById('fileInput').click()" 
+                                    class="bg-yellow-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-yellow-600 transition-colors duration-200 text-lg">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Choose Photo
+                            </button>
+                            
+                            <p class="text-xs text-gray-500 mt-4">Maximum file size: 20MB</p>
+                        </div>
+                    </div>
+
+                    <!-- Editor Interface -->
+                    <div id="editorInterface" class="hidden">
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                            <!-- Left Panel - Editing Tools -->
+                            <div class="lg:col-span-1 space-y-6">
+                                <!-- Filters -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                        <i class="fas fa-filter mr-2"></i>
+                                        Filters
+                                    </h3>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button onclick="applyFilter('grayscale')" class="filter-btn bg-gray-200 hover:bg-gray-300 p-2 rounded text-sm">
+                                            Grayscale
+                                        </button>
+                                        <button onclick="applyFilter('sepia')" class="filter-btn bg-amber-200 hover:bg-amber-300 p-2 rounded text-sm">
+                                            Sepia
+                                        </button>
+                                        <button onclick="applyFilter('vintage')" class="filter-btn bg-orange-200 hover:bg-orange-300 p-2 rounded text-sm">
+                                            Vintage
+                                        </button>
+                                        <button onclick="applyFilter('blur', 2)" class="filter-btn bg-blue-200 hover:bg-blue-300 p-2 rounded text-sm">
+                                            Blur
+                                        </button>
+                                        <button onclick="applyFilter('sharpen')" class="filter-btn bg-green-200 hover:bg-green-300 p-2 rounded text-sm">
+                                            Sharpen
+                                        </button>
+                                        <button onclick="applyFilter('emboss')" class="filter-btn bg-purple-200 hover:bg-purple-300 p-2 rounded text-sm">
+                                            Emboss
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Adjustments -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                        <i class="fas fa-sliders-h mr-2"></i>
+                                        Adjustments
+                                    </h3>
+                                    <div class="space-y-4">
+                                        <!-- Brightness -->
+                                        <div>
+                                            <label class="block text-sm text-gray-700 mb-1">Brightness</label>
+                                            <input type="range" id="brightnessSlider" min="0" max="2" step="0.1" value="1" 
+                                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                                   onchange="updateAdjustment('brightness', this.value)">
+                                        </div>
+                                        
+                                        <!-- Contrast -->
+                                        <div>
+                                            <label class="block text-sm text-gray-700 mb-1">Contrast</label>
+                                            <input type="range" id="contrastSlider" min="0" max="2" step="0.1" value="1" 
+                                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                                   onchange="updateAdjustment('contrast', this.value)">
+                                        </div>
+                                        
+                                        <!-- Saturation -->
+                                        <div>
+                                            <label class="block text-sm text-gray-700 mb-1">Saturation</label>
+                                            <input type="range" id="saturationSlider" min="0" max="2" step="0.1" value="1" 
+                                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                                   onchange="updateAdjustment('saturation', this.value)">
+                                        </div>
+                                        
+                                        <!-- Sharpness -->
+                                        <div>
+                                            <label class="block text-sm text-gray-700 mb-1">Sharpness</label>
+                                            <input type="range" id="sharpnessSlider" min="0" max="2" step="0.1" value="1" 
+                                                   class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                                   onchange="updateAdjustment('sharpness', this.value)">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Transform -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                        <i class="fas fa-sync-alt mr-2"></i>
+                                        Transform
+                                    </h3>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button onclick="rotateImage(-90)" class="bg-blue-200 hover:bg-blue-300 p-2 rounded text-sm">
+                                            ↶ Rotate Left
+                                        </button>
+                                        <button onclick="rotateImage(90)" class="bg-blue-200 hover:bg-blue-300 p-2 rounded text-sm">
+                                            Rotate Right ↷
+                                        </button>
+                                        <button onclick="flipImage('horizontal')" class="bg-green-200 hover:bg-green-300 p-2 rounded text-sm">
+                                            Flip Horizontal
+                                        </button>
+                                        <button onclick="flipImage('vertical')" class="bg-green-200 hover:bg-green-300 p-2 rounded text-sm">
+                                            Flip Vertical
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Reset & Apply -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3">Actions</h3>
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <button onclick="resetAdjustments()" class="bg-gray-500 text-white p-2 rounded text-sm hover:bg-gray-600">
+                                            Reset All
+                                        </button>
+                                        <button onclick="applyAllAdjustments()" class="bg-yellow-500 text-white p-2 rounded text-sm hover:bg-yellow-600">
+                                            Apply All
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Center Panel - Image Preview -->
+                            <div class="lg:col-span-2">
+                                <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                                    <h3 class="font-semibold text-white mb-3 text-center">Image Preview</h3>
+                                    <div class="flex flex-col lg:flex-row gap-4">
+                                        <!-- Original Image -->
+                                        <div class="flex-1 text-center">
+                                            <p class="text-gray-400 text-sm mb-2">Original</p>
+                                            <img id="originalPreview" class="max-w-full h-64 object-contain mx-auto rounded border border-gray-600">
+                                        </div>
+                                        
+                                        <!-- Edited Image -->
+                                        <div class="flex-1 text-center">
+                                            <p class="text-gray-400 text-sm mb-2">Edited</p>
+                                            <div id="editedPreview" class="h-64 flex items-center justify-center border border-gray-600 rounded">
+                                                <div class="text-gray-400">
+                                                    <i class="fas fa-image text-2xl mb-2"></i>
+                                                    <p class="text-sm">Edited version will appear here</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Image Info -->
+                                    <div id="imageInfo" class="mt-4 text-center text-gray-400 text-sm"></div>
+                                </div>
+
+                                <!-- Download Section -->
+                                <div id="downloadSection" class="hidden mt-6">
+                                    <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                                                <div>
+                                                    <p class="font-semibold text-green-800">Ready to Download!</p>
+                                                    <p class="text-sm text-green-600">Your edited photo is ready</p>
+                                                </div>
+                                            </div>
+                                            <div class="flex gap-2">
+                                                <button onclick="downloadImage('JPEG')" 
+                                                        class="bg-green-500 text-white px-4 py-2 rounded text-sm hover:bg-green-600 flex items-center">
+                                                    <i class="fas fa-download mr-2"></i>
+                                                    JPEG
+                                                </button>
+                                                <button onclick="downloadImage('PNG')" 
+                                                        class="bg-blue-500 text-white px-4 py-2 rounded text-sm hover:bg-blue-600 flex items-center">
+                                                    <i class="fas fa-download mr-2"></i>
+                                                    PNG
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Container -->
+                    <div id="alertContainer"></div>
+
+                    <!-- Features & Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-900 mb-3 flex items-center">
+                                <i class="fas fa-star mr-2"></i>
+                                Professional Features
+                            </h4>
+                            <ul class="text-sm text-blue-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Advanced filters and effects
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Precise color adjustments
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Transform and rotate tools
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Real-time preview
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-amber-900 mb-3 flex items-center">
+                                <i class="fas fa-lightbulb mr-2"></i>
+                                Pro Tips
+                            </h4>
+                            <ul class="text-sm text-amber-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Use adjustments for fine-tuning
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Combine filters for unique effects
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Download in PNG for best quality
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Reset to start over
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentImageData = null;
+        let originalImageData = null;
+        let currentAdjustments = {
+            brightness: 1,
+            contrast: 1,
+            saturation: 1,
+            sharpness: 1,
+            rotation: 0,
+            flip_horizontal: false,
+            flip_vertical: false
+        };
+
+        // File upload handling
+        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            const allowedExtensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedExtensions.includes(fileExt)) {
+                showAlert('Please select a valid image file (JPG, PNG, BMP, TIFF, WEBP).', 'error');
+                return;
+            }
+
+            try {
+                showAlert('Uploading and processing image...', 'info');
+                
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/photo-editor/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    originalImageData = data.original_data;
+                    currentImageData = data.original_data;
+                    
+                    // Show editor interface
+                    document.getElementById('editorInterface').classList.remove('hidden');
+                    
+                    // Display images
+                    document.getElementById('originalPreview').src = `data:image/jpeg;base64,${data.preview}`;
+                    document.getElementById('editedPreview').innerHTML = `
+                        <img src="data:image/jpeg;base64,${data.preview}" class="max-w-full h-64 object-contain mx-auto rounded">
+                    `;
+                    
+                    // Display image info
+                    document.getElementById('imageInfo').innerHTML = `
+                        <div>${data.filename} | ${data.dimensions}</div>
+                    `;
+                    
+                    // Reset adjustments
+                    resetAdjustments();
+                    
+                    showAlert('Image uploaded successfully! Start editing with the tools below.', 'success');
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error uploading image: ' + error.message, 'error');
+            }
+        }
+
+        async function applyFilter(filterType, intensity = 1.0) {
+            if (!currentImageData) {
+                showAlert('Please upload an image first.', 'warning');
+                return;
+            }
+
+            try {
+                showAlert(`Applying ${filterType} filter...`, 'info');
+
+                const response = await fetch('/photo-editor/apply-filter', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image_data: currentImageData,
+                        filter_type: filterType,
+                        intensity: intensity
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentImageData = data.processed_data;
+                    updateEditedPreview();
+                    showAlert(data.message, 'success');
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error applying filter: ' + error.message, 'error');
+            }
+        }
+
+        function updateAdjustment(type, value) {
+            currentAdjustments[type] = parseFloat(value);
+            // Update slider display values
+            document.getElementById(`${type}Slider`).value = value;
+        }
+
+        async function applyAllAdjustments() {
+            if (!currentImageData) {
+                showAlert('Please upload an image first.', 'warning');
+                return;
+            }
+
+            try {
+                showAlert('Applying adjustments...', 'info');
+
+                const response = await fetch('/photo-editor/adjust', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image_data: currentImageData,
+                        adjustments: currentAdjustments
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentImageData = data.processed_data;
+                    updateEditedPreview();
+                    showDownloadSection();
+                    showAlert(data.message, 'success');
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error applying adjustments: ' + error.message, 'error');
+            }
+        }
+
+        function rotateImage(degrees) {
+            currentAdjustments.rotation += degrees;
+            applyAllAdjustments();
+        }
+
+        function flipImage(direction) {
+            if (direction === 'horizontal') {
+                currentAdjustments.flip_horizontal = !currentAdjustments.flip_horizontal;
+            } else {
+                currentAdjustments.flip_vertical = !currentAdjustments.flip_vertical;
+            }
+            applyAllAdjustments();
+        }
+
+        function resetAdjustments() {
+            currentAdjustments = {
+                brightness: 1,
+                contrast: 1,
+                saturation: 1,
+                sharpness: 1,
+                rotation: 0,
+                flip_horizontal: false,
+                flip_vertical: false
+            };
+            
+            // Reset sliders
+            document.getElementById('brightnessSlider').value = 1;
+            document.getElementById('contrastSlider').value = 1;
+            document.getElementById('saturationSlider').value = 1;
+            document.getElementById('sharpnessSlider').value = 1;
+            
+            // Reset to original image
+            if (originalImageData) {
+                currentImageData = originalImageData;
+                updateEditedPreview();
+            }
+            
+            showAlert('All adjustments reset to default.', 'info');
+        }
+
+        function updateEditedPreview() {
+            if (currentImageData) {
+                document.getElementById('editedPreview').innerHTML = `
+                    <img src="data:image/jpeg;base64,${currentImageData}" class="max-w-full h-64 object-contain mx-auto rounded">
+                `;
+            }
+        }
+
+        function showDownloadSection() {
+            document.getElementById('downloadSection').classList.remove('hidden');
+        }
+
+        async function downloadImage(format) {
+            if (!currentImageData) {
+                showAlert('No edited image available for download.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/photo-editor/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image_data: currentImageData,
+                        filename: document.getElementById('fileInput').files[0]?.name || 'photo',
+                        format: format
+                    })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    
+                    // Get filename from response headers
+                    const contentDisposition = response.headers.get('content-disposition');
+                    let filename = `edited_photo.${format.toLowerCase()}`;
+                    if (contentDisposition) {
+                        const filenameMatch = contentDisposition.match(/filename="(.+)"/);
+                        if (filenameMatch) {
+                            filename = filenameMatch[1];
+                        }
+                    }
+                    
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    
+                    showAlert(`Image downloaded as ${format}!`, 'success');
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.message || 'Download failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Download error: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            
+            const typeConfig = {
+                success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', icon: 'fa-check-circle' },
+                error: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800', icon: 'fa-exclamation-circle' },
+                warning: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', icon: 'fa-exclamation-triangle' },
+                info: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', icon: 'fa-info-circle' }
+            };
+            
+            const config = typeConfig[type] || typeConfig.info;
+            
+            alert.className = `${config.bg} ${config.border} ${config.text} border rounded-lg p-4 mb-4 flex items-center`;
+            alert.innerHTML = `
+                <i class="fas ${config.icon} mr-3"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(alert);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Drag and drop functionality
+        const dropZone = document.querySelector('input[type="file"]').parentElement;
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('border-yellow-400', 'bg-yellow-100');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('border-yellow-400', 'bg-yellow-100');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                handleFileUpload({ target: { files: files } });
+            }
+        }, false);
+    </script>
+</body>
+</html>

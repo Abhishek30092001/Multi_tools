@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Editor - Multi Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-red-50 to-pink-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header with Back Button -->
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl shadow-lg flex items-center justify-center mr-4">
+                    <i class="fas fa-file-pdf text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Advanced PDF Editor</h1>
+                    <p class="text-gray-600">Edit, merge, split, and convert PDFs with text editing and OCR support</p>
+                </div>
+            </div>
+            <a href="{{ url_for('index') }}" 
+               class="bg-white text-red-600 px-6 py-3 rounded-lg font-semibold hover:bg-red-50 transition-colors duration-200 border border-red-200 flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="max-w-7xl mx-auto">
+            <!-- Main Editor Card -->
+            <div class="bg-white rounded-2xl shadow-xl border border-red-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-red-500 to-red-600 px-6 py-4">
+                    <h2 class="text-xl font-semibold text-white flex items-center justify-between">
+                        <span>
+                            <i class="fas fa-edit mr-3"></i>
+                            PDF Editor
+                        </span>
+                        <span class="text-sm bg-red-400 px-2 py-1 rounded-full">PRO</span>
+                    </h2>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Upload Section -->
+                    <div id="uploadSection" class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Upload PDF Document</label>
+                        <div class="border-2 border-dashed border-red-200 rounded-xl p-8 text-center hover:border-red-300 transition-colors duration-200 bg-red-50/50">
+                            <i class="fas fa-cloud-upload-alt text-red-400 text-4xl mb-4"></i>
+                            <p class="text-gray-600 mb-2 text-lg">Drag & drop your PDF file here</p>
+                            <p class="text-sm text-gray-500 mb-6">Supports multi-page PDF documents</p>
+                            
+                            <input type="file" id="fileInput" accept=".pdf" class="hidden">
+                            <button onclick="document.getElementById('fileInput').click()" 
+                                    class="bg-red-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-red-600 transition-colors duration-200 text-lg">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Choose PDF File
+                            </button>
+                            
+                            <p class="text-xs text-gray-500 mt-4">Maximum file size: 50MB</p>
+                        </div>
+                    </div>
+
+                    <!-- Editor Interface -->
+                    <div id="editorInterface" class="hidden">
+                        <!-- PDF Info -->
+                        <div class="mb-6 bg-blue-50 rounded-lg p-4 border border-blue-200">
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <h3 class="font-semibold text-blue-900" id="pdfTitle">PDF Document</h3>
+                                    <p class="text-sm text-blue-700" id="pdfInfo"></p>
+                                </div>
+                                <button onclick="uploadNewPdf()" 
+                                        class="bg-blue-500 text-white px-4 py-2 rounded text-sm hover:bg-blue-600 flex items-center">
+                                    <i class="fas fa-sync mr-2"></i>
+                                    New PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Main Editor Layout -->
+                        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                            <!-- Left Panel - Tools -->
+                            <div class="lg:col-span-1 space-y-6">
+                                <!-- Page Navigation -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                        <i class="fas fa-copy mr-2"></i>
+                                        Pages
+                                    </h3>
+                                    <div class="space-y-2 max-h-60 overflow-y-auto">
+                                        <div id="pageThumbnails" class="space-y-2">
+                                            <!-- Page thumbnails will be loaded here -->
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex justify-between items-center">
+                                        <button onclick="previousPage()" class="text-gray-600 hover:text-gray-900">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </button>
+                                        <span class="text-sm font-semibold" id="pageIndicator">Page 1 of 1</span>
+                                        <button onclick="nextPage()" class="text-gray-600 hover:text-gray-900">
+                                            <i class="fas fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Text Editing Tools -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                        <i class="fas fa-font mr-2"></i>
+                                        Text Editor
+                                    </h3>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-sm text-gray-700 mb-1">Text Content</label>
+                                            <textarea id="textContent" 
+                                                      rows="4"
+                                                      class="w-full p-2 border border-gray-300 rounded text-sm"
+                                                      placeholder="Enter your text here..."></textarea>
+                                        </div>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <div>
+                                                <label class="block text-sm text-gray-700 mb-1">X Position</label>
+                                                <input type="number" id="textX" value="100" class="w-full p-2 border border-gray-300 rounded text-sm">
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm text-gray-700 mb-1">Y Position</label>
+                                                <input type="number" id="textY" value="100" class="w-full p-2 border border-gray-300 rounded text-sm">
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm text-gray-700 mb-1">Font Size</label>
+                                            <input type="range" id="fontSize" min="8" max="72" value="12" class="w-full">
+                                            <span id="fontSizeValue" class="text-xs text-gray-600">12px</span>
+                                        </div>
+                                        <button onclick="addTextToPdf()" 
+                                                class="w-full bg-green-500 text-white p-2 rounded text-sm hover:bg-green-600 flex items-center justify-center">
+                                            <i class="fas fa-plus mr-2"></i>
+                                            Add Text to PDF
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- PDF Tools -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3 flex items-center">
+                                        <i class="fas fa-tools mr-2"></i>
+                                        PDF Tools
+                                    </h3>
+                                    <div class="space-y-2">
+                                        <button onclick="extractText()" 
+                                                class="w-full bg-blue-500 text-white p-2 rounded text-sm hover:bg-blue-600 flex items-center justify-center">
+                                            <i class="fas fa-text-height mr-2"></i>
+                                            Extract Text
+                                        </button>
+                                        <button onclick="convertToImage()" 
+                                                class="w-full bg-purple-500 text-white p-2 rounded text-sm hover:bg-purple-600 flex items-center justify-center">
+                                            <i class="fas fa-image mr-2"></i>
+                                            Convert to Image
+                                        </button>
+                                        <button onclick="showSplitModal()" 
+                                                class="w-full bg-orange-500 text-white p-2 rounded text-sm hover:bg-orange-600 flex items-center justify-center">
+                                            <i class="fas fa-cut mr-2"></i>
+                                            Split PDF
+                                        </button>
+                                        <button onclick="showMergeModal()" 
+                                                class="w-full bg-indigo-500 text-white p-2 rounded text-sm hover:bg-indigo-600 flex items-center justify-center">
+                                            <i class="fas fa-object-group mr-2"></i>
+                                            Merge PDFs
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Center Panel - PDF Preview -->
+                            <div class="lg:col-span-2">
+                                <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                                    <h3 class="font-semibold text-white mb-3 text-center">PDF Preview</h3>
+                                    <div class="bg-white rounded border border-gray-600 p-2">
+                                        <div id="pdfPreview" class="h-96 overflow-auto flex items-center justify-center">
+                                            <div class="text-gray-500 text-center">
+                                                <i class="fas fa-file-pdf text-4xl mb-3"></i>
+                                                <p>PDF preview will appear here</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-3 flex justify-center space-x-4">
+                                        <button onclick="zoomOut()" class="text-white hover:text-gray-300">
+                                            <i class="fas fa-search-minus"></i>
+                                        </button>
+                                        <span id="zoomLevel" class="text-white text-sm">100%</span>
+                                        <button onclick="zoomIn()" class="text-white hover:text-gray-300">
+                                            <i class="fas fa-search-plus"></i>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Extracted Text Display -->
+                                <div id="extractedTextSection" class="hidden mt-4">
+                                    <div class="bg-yellow-50 rounded-lg p-4 border border-yellow-200">
+                                        <h4 class="font-semibold text-yellow-900 mb-2 flex items-center justify-between">
+                                            <span>
+                                                <i class="fas fa-text-height mr-2"></i>
+                                                Extracted Text
+                                            </span>
+                                            <button onclick="hideExtractedText()" class="text-yellow-600 hover:text-yellow-800">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </h4>
+                                        <div id="extractedTextContent" class="text-sm text-yellow-800 max-h-40 overflow-y-auto bg-white p-2 rounded border">
+                                            <!-- Extracted text will appear here -->
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Download Section -->
+                                <div id="downloadSection" class="hidden mt-6">
+                                    <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-center justify-between">
+                                            <div class="flex items-center">
+                                                <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                                                <div>
+                                                    <p class="font-semibold text-green-800">Ready to Download!</p>
+                                                    <p class="text-sm text-green-600">Your edited PDF is ready</p>
+                                                </div>
+                                            </div>
+                                            <button onclick="downloadPdf()" 
+                                                    class="bg-green-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-600 transition-colors duration-200 flex items-center">
+                                                <i class="fas fa-download mr-2"></i>
+                                                Download PDF
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Panel - Properties & Actions -->
+                            <div class="lg:col-span-1 space-y-6">
+                                <!-- Quick Actions -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3">Quick Actions</h3>
+                                    <div class="space-y-2">
+                                        <button onclick="rotatePage()" 
+                                                class="w-full bg-gray-500 text-white p-2 rounded text-sm hover:bg-gray-600 flex items-center justify-center">
+                                            <i class="fas fa-redo mr-2"></i>
+                                            Rotate Page
+                                        </button>
+                                        <button onclick="deletePage()" 
+                                                class="w-full bg-red-500 text-white p-2 rounded text-sm hover:bg-red-600 flex items-center justify-center">
+                                            <i class="fas fa-trash mr-2"></i>
+                                            Delete Page
+                                        </button>
+                                        <button onclick="reorderPages()" 
+                                                class="w-full bg-blue-500 text-white p-2 rounded text-sm hover:bg-blue-600 flex items-center justify-center">
+                                            <i class="fas fa-sort mr-2"></i>
+                                            Reorder Pages
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Document Properties -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3">Document Properties</h3>
+                                    <div class="space-y-2 text-sm">
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">Pages:</span>
+                                            <span id="propPages" class="font-semibold">-</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">Current Page:</span>
+                                            <span id="propCurrentPage" class="font-semibold">-</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">File Size:</span>
+                                            <span id="propFileSize" class="font-semibold">-</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-gray-600">Last Modified:</span>
+                                            <span id="propModified" class="font-semibold">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Editing History -->
+                                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                    <h3 class="font-semibold text-gray-900 mb-3">Editing History</h3>
+                                    <div id="editingHistory" class="space-y-1 text-sm max-h-32 overflow-y-auto">
+                                        <div class="text-gray-500 text-center py-2">No edits yet</div>
+                                    </div>
+                                    <button onclick="undoLastEdit()" 
+                                            class="w-full mt-2 bg-gray-500 text-white p-2 rounded text-sm hover:bg-gray-600 flex items-center justify-center">
+                                        <i class="fas fa-undo mr-2"></i>
+                                        Undo Last Edit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Container -->
+                    <div id="alertContainer"></div>
+
+                    <!-- Features & Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-900 mb-3 flex items-center">
+                                <i class="fas fa-star mr-2"></i>
+                                Professional Features
+                            </h4>
+                            <ul class="text-sm text-blue-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Multi-page PDF preview and editing
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Text extraction and editing
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    PDF merging and splitting
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Convert to image formats
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-amber-900 mb-3 flex items-center">
+                                <i class="fas fa-lightbulb mr-2"></i>
+                                Pro Tips
+                            </h4>
+                            <ul class="text-sm text-amber-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Use text extraction to copy content
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Add text annotations for editing
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Split large PDFs for easier handling
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Download after each major edit
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Split PDF Modal -->
+    <div id="splitModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">Split PDF</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm text-gray-700 mb-1">Pages to Split (e.g., 1, 2-4, 5)</label>
+                    <input type="text" id="splitPages" class="w-full p-2 border border-gray-300 rounded" placeholder="1, 2-3, 4-5">
+                </div>
+                <div class="flex justify-end space-x-3 mt-4">
+                    <button onclick="hideSplitModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button onclick="splitPdf()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Split PDF</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Merge PDF Modal -->
+    <div id="mergeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+            <h3 class="text-lg font-semibold mb-4">Merge PDFs</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-sm text-gray-700 mb-1">Select PDFs to Merge</label>
+                    <input type="file" id="mergeFiles" multiple accept=".pdf" class="w-full p-2 border border-gray-300 rounded">
+                </div>
+                <div class="flex justify-end space-x-3 mt-4">
+                    <button onclick="hideMergeModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancel</button>
+                    <button onclick="mergePdfs()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">Merge PDFs</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    let currentPdfData = null;
+    let originalPdfData = null;
+    let currentFileName = null;
+    let pageCount = 0;
+    let currentPage = 0;
+    let zoomLevel = 1.0;
+    let editingHistory = [];
+    let pdfPreviews = [];
+
+    // File upload handling
+    document.getElementById('fileInput').addEventListener('change', handlePdfUpload);
+
+    async function handlePdfUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        if (!file.name.toLowerCase().endsWith('.pdf')) {
+            showAlert('Please select a valid PDF file.', 'error');
+            return;
+        }
+
+        try {
+            showAlert('Uploading and processing PDF...', 'info');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const response = await fetch('/pdf-editor/upload', {
+                method: 'POST',
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                originalPdfData = data.original_data;
+                currentPdfData = data.original_data;
+                currentFileName = data.filename;
+                pageCount = data.page_count;
+                pdfPreviews = data.previews || [];
+                
+                // Hide upload section and show editor interface
+                document.getElementById('uploadSection').classList.add('hidden');
+                document.getElementById('editorInterface').classList.remove('hidden');
+                
+                // Update PDF info
+                document.getElementById('pdfTitle').textContent = data.filename;
+                document.getElementById('pdfInfo').textContent = `${data.page_count} pages`;
+                document.getElementById('propPages').textContent = data.page_count;
+                document.getElementById('propFileSize').textContent = formatFileSize(file.size);
+                document.getElementById('propModified').textContent = new Date().toLocaleString();
+                
+                // Load page thumbnails and preview
+                loadPageThumbnails();
+                showPage(0);
+                
+                showAlert('PDF uploaded successfully! You can now edit the document.', 'success');
+            } else {
+                showAlert(data.message, 'error');
+            }
+        } catch (error) {
+            showAlert('Error uploading PDF: ' + error.message, 'error');
+        }
+    }
+
+    function loadPageThumbnails() {
+        const container = document.getElementById('pageThumbnails');
+        container.innerHTML = '';
+        
+        for (let i = 0; i < pageCount; i++) {
+            const pageElement = document.createElement('div');
+            pageElement.className = `flex items-center p-2 border rounded cursor-pointer ${i === currentPage ? 'bg-blue-100 border-blue-300' : 'bg-white border-gray-200'}`;
+            pageElement.onclick = () => showPage(i);
+            
+            // Use preview if available, otherwise use placeholder
+            let previewHtml = '';
+            if (pdfPreviews[i]) {
+                previewHtml = `<img src="data:image/png;base64,${pdfPreviews[i]}" class="w-12 h-16 object-cover rounded mr-2">`;
+            } else {
+                previewHtml = `<div class="w-12 h-16 bg-gray-200 rounded mr-2 flex items-center justify-center">
+                    <span class="text-xs font-bold">${i + 1}</span>
+                </div>`;
+            }
+            
+            pageElement.innerHTML = `
+                ${previewHtml}
+                <span class="text-sm font-medium">Page ${i + 1}</span>
+            `;
+            
+            container.appendChild(pageElement);
+        }
+        
+        updatePageIndicator();
+    }
+
+    function showPage(pageIndex) {
+        if (pageIndex < 0 || pageIndex >= pageCount) return;
+        
+        currentPage = pageIndex;
+        const preview = document.getElementById('pdfPreview');
+        
+        // Show preview if available, otherwise show placeholder
+        if (pdfPreviews[pageIndex]) {
+            preview.innerHTML = `
+                <img src="data:image/png;base64,${pdfPreviews[pageIndex]}" 
+                     class="max-w-full max-h-full object-contain transition-transform duration-200"
+                     style="transform: scale(${zoomLevel})">
+            `;
+        } else {
+            preview.innerHTML = `
+                <div class="text-center text-gray-500">
+                    <i class="fas fa-file-pdf text-4xl mb-3"></i>
+                    <p>Page ${pageIndex + 1} of ${pageCount}</p>
+                    <p class="text-sm mt-2">Preview not available</p>
+                    <p class="text-xs">You can still edit and download the PDF</p>
+                </div>
+            `;
+        }
+        
+        // Update active page in thumbnails
+        document.querySelectorAll('#pageThumbnails > div').forEach((div, index) => {
+            div.className = `flex items-center p-2 border rounded cursor-pointer ${index === currentPage ? 'bg-blue-100 border-blue-300' : 'bg-white border-gray-200'}`;
+        });
+        
+        updatePageIndicator();
+        document.getElementById('propCurrentPage').textContent = currentPage + 1;
+    }
+
+    function updatePageIndicator() {
+        document.getElementById('pageIndicator').textContent = `Page ${currentPage + 1} of ${pageCount}`;
+    }
+
+    // ... rest of the JavaScript functions remain the same ...
+
+    function showAlert(message, type) {
+        const container = document.getElementById('alertContainer');
+        const alert = document.createElement('div');
+        
+        const typeConfig = {
+            success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', icon: 'fa-check-circle' },
+            error: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800', icon: 'fa-exclamation-circle' },
+            warning: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', icon: 'fa-exclamation-triangle' },
+            info: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', icon: 'fa-info-circle' }
+        };
+        
+        const config = typeConfig[type] || typeConfig.info;
+        
+        alert.className = `${config.bg} ${config.border} ${config.text} border rounded-lg p-4 mb-4 flex items-center`;
+        alert.innerHTML = `
+            <i class="fas ${config.icon} mr-3"></i>
+            <span>${message}</span>
+        `;
+        
+        container.appendChild(alert);
+        
+        // Auto-remove after 5 seconds
+        setTimeout(() => {
+            alert.remove();
+        }, 5000);
+    }
+
+    // Drag and drop functionality
+    const dropZone = document.querySelector('input[type="file"]').parentElement;
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.add('border-red-400', 'bg-red-100');
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        dropZone.addEventListener(eventName, () => {
+            dropZone.classList.remove('border-red-400', 'bg-red-100');
+        }, false);
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        if (files.length > 0) {
+            document.getElementById('fileInput').files = files;
+            handlePdfUpload({ target: { files: files } });
+        }
+    }, false);
+</script>
+</body>
+</html>

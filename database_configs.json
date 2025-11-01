@@ -1,0 +1,10 @@
+{
+    "Primary DB": {
+        "type": "postgresql",
+        "host": "43.243.79.40",
+        "port": 5432,
+        "database": "postgres",
+        "user": "postgres",
+        "password": "Sa@123"
+    }
+}

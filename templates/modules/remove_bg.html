@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Remover - Multi Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-pink-50 to-rose-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header with Back Button -->
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-pink-500 to-pink-600 rounded-2xl shadow-lg flex items-center justify-center mr-4">
+                    <i class="fas fa-image text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">AI Background Remover</h1>
+                    <p class="text-gray-600">Remove image backgrounds instantly with AI-powered precision</p>
+                </div>
+            </div>
+            <a href="/" 
+               class="bg-white text-pink-600 px-6 py-3 rounded-lg font-semibold hover:bg-pink-50 transition-colors duration-200 border border-pink-200 flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="max-w-6xl mx-auto">
+            <!-- Main Converter Card -->
+            <div class="bg-white rounded-2xl shadow-xl border border-pink-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-pink-500 to-pink-600 px-6 py-4">
+                    <h2 class="text-xl font-semibold text-white flex items-center justify-between">
+                        <span>
+                            <i class="fas fa-magic mr-3"></i>
+                            Remove Background
+                        </span>
+                        <span class="text-sm bg-pink-400 px-2 py-1 rounded-full">AI POWERED</span>
+                    </h2>
+                </div>
+                
+                <div class="p-6">
+                    <!-- Upload Section -->
+                    <div class="mb-8" id="uploadSection">
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Upload Image</label>
+                        <div class="border-2 border-dashed border-pink-200 rounded-xl p-8 text-center hover:border-pink-300 transition-colors duration-200 bg-pink-50/50" id="dropZone">
+                            <i class="fas fa-cloud-upload-alt text-pink-400 text-4xl mb-4"></i>
+                            <p class="text-gray-600 mb-2 text-lg">Drag & drop your image here</p>
+                            <p class="text-sm text-gray-500 mb-6">Supports JPG, PNG, BMP, TIFF, WEBP</p>
+                            
+                            <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.bmp,.tiff,.tif,.webp" class="hidden">
+                            <button onclick="document.getElementById('fileInput').click()" 
+                                    class="bg-pink-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-pink-600 transition-colors duration-200 text-lg">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Choose Image
+                            </button>
+                            
+                            <p class="text-xs text-gray-500 mt-4">Maximum file size: 20MB</p>
+                        </div>
+                    </div>
+
+                    <!-- Background Options -->
+                    <div id="backgroundOptions" class="hidden mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Background Options</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <!-- Transparent Background -->
+                            <div class="bg-gray-50 rounded-lg p-4 border-2 border-transparent cursor-pointer hover:border-pink-300 transition-all duration-200"
+                                 onclick="selectBackgroundOption('transparent')" id="option-transparent">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-2 flex items-center justify-center">
+                                        <div class="w-3 h-3 rounded-full bg-pink-500 hidden" id="check-transparent"></div>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800">Transparent</h4>
+                                </div>
+                                <p class="text-sm text-gray-600">Remove background completely (PNG)</p>
+                            </div>
+
+                            <!-- Color Background -->
+                            <div class="bg-gray-50 rounded-lg p-4 border-2 border-transparent cursor-pointer hover:border-pink-300 transition-all duration-200"
+                                 onclick="selectBackgroundOption('color')" id="option-color">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-2 flex items-center justify-center">
+                                        <div class="w-3 h-3 rounded-full bg-pink-500 hidden" id="check-color"></div>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800">Color Background</h4>
+                                </div>
+                                <p class="text-sm text-gray-600">Replace with solid color</p>
+                                
+                                <div id="colorPickerSection" class="mt-3 hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Choose Color</label>
+                                    <div class="flex items-center space-x-2">
+                                        <input type="color" id="bgColorPicker" value="#3B82F6" class="w-10 h-10 rounded cursor-pointer">
+                                        <input type="text" id="bgColorInput" value="#3B82F6" class="flex-1 px-3 py-2 border border-gray-300 rounded-md text-sm" placeholder="#3B82F6">
+                                        <div class="w-8 h-8 rounded border border-gray-300" id="colorPreview"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Image Background -->
+                            <div class="bg-gray-50 rounded-lg p-4 border-2 border-transparent cursor-pointer hover:border-pink-300 transition-all duration-200"
+                                 onclick="selectBackgroundOption('image')" id="option-image">
+                                <div class="flex items-center mb-2">
+                                    <div class="w-6 h-6 rounded-full border-2 border-gray-400 mr-2 flex items-center justify-center">
+                                        <div class="w-3 h-3 rounded-full bg-pink-500 hidden" id="check-image"></div>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-800">Image Background</h4>
+                                </div>
+                                <p class="text-sm text-gray-600">Replace with another image</p>
+                                
+                                <div id="imageUploadSection" class="mt-3 hidden">
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Background Image</label>
+                                    <input type="file" id="bgImageInput" accept=".jpg,.jpeg,.png,.bmp,.tiff,.tif,.webp" class="hidden">
+                                    <button onclick="document.getElementById('bgImageInput').click()" 
+                                            class="w-full bg-gray-200 text-gray-700 px-4 py-2 rounded text-sm hover:bg-gray-300 transition-colors duration-200">
+                                        <i class="fas fa-image mr-2"></i>
+                                        Choose Background Image
+                                    </button>
+                                    <div id="bgImagePreview" class="mt-2 hidden">
+                                        <img id="bgPreviewImg" class="max-w-full h-20 object-cover rounded border border-gray-300">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Image Preview Section -->
+                    <div id="previewSection" class="hidden mb-8">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Image Preview</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Original Image -->
+                            <div class="text-center">
+                                <h4 class="font-semibold text-gray-700 mb-3">Original Image</h4>
+                                <div class="bg-gray-100 rounded-lg p-4 border border-gray-300">
+                                    <img id="originalPreview" class="max-w-full h-64 object-contain mx-auto rounded">
+                                    <div class="mt-3 text-sm text-gray-600">
+                                        <div id="fileInfo"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Processed Image -->
+                            <div class="text-center">
+                                <h4 class="font-semibold text-gray-700 mb-3">Background Removed</h4>
+                                <div class="bg-gray-900 rounded-lg p-4 border border-gray-700">
+                                    <div id="processedPreview" class="h-64 flex items-center justify-center">
+                                        <div class="text-gray-400">
+                                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                                            <p class="text-sm">Processing will appear here</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Remove Background Button -->
+                    <div class="mb-6">
+                        <button onclick="removeBackground()" 
+                                id="removeBgBtn"
+                                class="w-full bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-4 rounded-lg font-semibold text-lg hover:from-pink-600 hover:to-pink-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                            <i class="fas fa-sync-alt mr-3 animate-spin hidden" id="processSpinner"></i>
+                            <i class="fas fa-magic mr-3" id="processIcon"></i>
+                            Remove Background
+                        </button>
+                    </div>
+
+                    <!-- Download Section -->
+                    <div id="downloadSection" class="hidden mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Download Result</h3>
+                        <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-semibold text-green-800">Background Removed Successfully!</p>
+                                        <p class="text-sm text-green-600" id="downloadFileName">Your image is ready for download</p>
+                                    </div>
+                                </div>
+                                <button onclick="downloadImage()" 
+                                        class="bg-green-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-600 transition-colors duration-200 flex items-center">
+                                    <i class="fas fa-download mr-2"></i>
+                                    Download Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Container -->
+                    <div id="alertContainer"></div>
+
+                    <!-- Features & Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-900 mb-3 flex items-center">
+                                <i class="fas fa-star mr-2"></i>
+                                AI-Powered Features
+                            </h4>
+                            <ul class="text-sm text-blue-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Precision edge detection
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Multiple background options
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    High-quality output
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Fast processing
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-amber-900 mb-3 flex items-center">
+                                <i class="fas fa-lightbulb mr-2"></i>
+                                Pro Tips
+                            </h4>
+                            <ul class="text-sm text-amber-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Use high-contrast images for best results
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    PNG format recommended for transparency
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Complex backgrounds may take longer
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Download immediately after processing
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentFile = null;
+        let processedImageData = null;
+        let processedFilename = null;
+        let selectedBgOption = 'transparent';
+        let bgColor = '#3B82F6';
+        let bgImageData = null;
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeEventListeners();
+            selectBackgroundOption('transparent');
+            document.getElementById('colorPreview').style.backgroundColor = bgColor;
+            document.getElementById('removeBgBtn').disabled = true;
+        });
+
+        function initializeEventListeners() {
+            // File upload handling
+            const fileInput = document.getElementById('fileInput');
+            const bgImageInput = document.getElementById('bgImageInput');
+            const bgColorPicker = document.getElementById('bgColorPicker');
+            const bgColorInput = document.getElementById('bgColorInput');
+            
+            if (fileInput) fileInput.addEventListener('change', handleFileUpload);
+            if (bgImageInput) bgImageInput.addEventListener('change', handleBgImageUpload);
+            if (bgColorPicker) bgColorPicker.addEventListener('input', updateColorFromPicker);
+            if (bgColorInput) bgColorInput.addEventListener('input', updateColorFromInput);
+            
+            // Initialize drag and drop
+            initializeDragAndDrop();
+        }
+
+        function initializeDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            if (!dropZone) return;
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.add('border-pink-400', 'bg-pink-100');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.remove('border-pink-400', 'bg-pink-100');
+                }, false);
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                if (files.length > 0) {
+                    document.getElementById('fileInput').files = files;
+                    handleFileUpload({ target: { files: files } });
+                }
+            }, false);
+        }
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            const allowedExtensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedExtensions.includes(fileExt)) {
+                showAlert('Please select a valid image file (JPG, PNG, BMP, TIFF, WEBP).', 'error');
+                return;
+            }
+
+            try {
+                showAlert('Validating image...', 'info');
+                
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/bg-remover/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentFile = file;
+                    processedImageData = null;
+                    processedFilename = null;
+                    
+                    // Hide upload section after successful upload
+                    document.getElementById('uploadSection').classList.add('hidden');
+                    
+                    // Show preview section and background options
+                    document.getElementById('previewSection').classList.remove('hidden');
+                    document.getElementById('backgroundOptions').classList.remove('hidden');
+                    
+                    // Display original image preview
+                    document.getElementById('originalPreview').src = `data:image/jpeg;base64,${data.preview}`;
+                    
+                    // Display file info
+                    document.getElementById('fileInfo').innerHTML = `
+                        <div class="font-medium">${data.filename}</div>
+                        <div>${formatFileSize(data.size)} • ${data.dimensions}</div>
+                    `;
+                    
+                    // Reset processed preview
+                    document.getElementById('processedPreview').innerHTML = `
+                        <div class="text-gray-400">
+                            <i class="fas fa-image text-2xl mb-2"></i>
+                            <p class="text-sm">Processing will appear here</p>
+                        </div>
+                    `;
+                    
+                    // Enable remove background button
+                    document.getElementById('removeBgBtn').disabled = false;
+                    
+                    // Hide download section
+                    document.getElementById('downloadSection').classList.add('hidden');
+                    
+                    showAlert('Image validated and ready for background removal!', 'success');
+                } else {
+                    showAlert(data.message, 'error');
+                    resetFileInput();
+                }
+            } catch (error) {
+                showAlert('Error validating image: ' + error.message, 'error');
+                resetFileInput();
+            }
+        }
+
+        async function handleBgImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/bg-remover/upload-bg-image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    bgImageData = data.full_image_data;
+                    
+                    // Show preview
+                    const bgImagePreview = document.getElementById('bgImagePreview');
+                    const bgPreviewImg = document.getElementById('bgPreviewImg');
+                    if (bgImagePreview && bgPreviewImg) {
+                        bgImagePreview.classList.remove('hidden');
+                        bgPreviewImg.src = `data:image/jpeg;base64,${data.image_data}`;
+                    }
+                    
+                    showAlert('Background image uploaded successfully!', 'success');
+                } else {
+                    showAlert(data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('Error uploading background image: ' + error.message, 'error');
+            }
+        }
+
+        function selectBackgroundOption(option) {
+            selectedBgOption = option;
+            
+            // Update UI
+            document.querySelectorAll('[id^="option-"]').forEach(el => {
+                if (el) {
+                    el.classList.remove('border-pink-500', 'bg-pink-50');
+                }
+            });
+            document.querySelectorAll('[id^="check-"]').forEach(el => {
+                if (el) {
+                    el.classList.add('hidden');
+                }
+            });
+            
+            const selectedOption = document.getElementById(`option-${option}`);
+            const selectedCheck = document.getElementById(`check-${option}`);
+            
+            if (selectedOption) selectedOption.classList.add('border-pink-500', 'bg-pink-50');
+            if (selectedCheck) selectedCheck.classList.remove('hidden');
+            
+            // Show/hide additional options
+            const colorPickerSection = document.getElementById('colorPickerSection');
+            const imageUploadSection = document.getElementById('imageUploadSection');
+            
+            if (colorPickerSection) colorPickerSection.classList.add('hidden');
+            if (imageUploadSection) imageUploadSection.classList.add('hidden');
+            
+            if (option === 'color' && colorPickerSection) {
+                colorPickerSection.classList.remove('hidden');
+            } else if (option === 'image' && imageUploadSection) {
+                imageUploadSection.classList.remove('hidden');
+            }
+        }
+
+        function updateColorFromPicker(event) {
+            bgColor = event.target.value;
+            const bgColorInput = document.getElementById('bgColorInput');
+            const colorPreview = document.getElementById('colorPreview');
+            
+            if (bgColorInput) bgColorInput.value = bgColor;
+            if (colorPreview) colorPreview.style.backgroundColor = bgColor;
+        }
+
+        function updateColorFromInput(event) {
+            const color = event.target.value;
+            if (isValidHexColor(color)) {
+                bgColor = color;
+                const bgColorPicker = document.getElementById('bgColorPicker');
+                const colorPreview = document.getElementById('colorPreview');
+                
+                if (bgColorPicker) bgColorPicker.value = color;
+                if (colorPreview) colorPreview.style.backgroundColor = color;
+            }
+        }
+
+        function isValidHexColor(color) {
+            return /^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/.test(color);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function removeBackground() {
+            if (!currentFile) {
+                showAlert('Please select an image first.', 'warning');
+                return;
+            }
+
+            const removeBgBtn = document.getElementById('removeBgBtn');
+            const processSpinner = document.getElementById('processSpinner');
+            const processIcon = document.getElementById('processIcon');
+
+            if (!removeBgBtn || !processSpinner || !processIcon) {
+                showAlert('UI elements not properly loaded. Please refresh the page.', 'error');
+                return;
+            }
+
+            try {
+                // Show loading state
+                removeBgBtn.disabled = true;
+                processSpinner.classList.remove('hidden');
+                processIcon.classList.add('hidden');
+                removeBgBtn.innerHTML = 'Processing...';
+
+                // Update processed preview
+                const processedPreview = document.getElementById('processedPreview');
+                if (processedPreview) {
+                    processedPreview.innerHTML = `
+                        <div class="text-gray-400">
+                            <i class="fas fa-sync-alt fa-spin text-2xl mb-2"></i>
+                            <p class="text-sm">Removing background...</p>
+                        </div>
+                    `;
+                }
+
+                const formData = new FormData();
+                formData.append('file', currentFile);
+                
+                // Add background options
+                const bgOptions = {
+                    type: selectedBgOption
+                };
+                
+                if (selectedBgOption === 'color') {
+                    bgOptions.color = bgColor;
+                } else if (selectedBgOption === 'image' && bgImageData) {
+                    bgOptions.bg_image_data = bgImageData;
+                }
+                
+                formData.append('bg_options', JSON.stringify(bgOptions));
+
+                const response = await fetch('/bg-remover/remove-background', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    processedImageData = data.image_data;
+                    processedFilename = data.filename;
+                    
+                    // Display processed image
+                    if (processedPreview) {
+                        processedPreview.innerHTML = `
+                            <img src="data:image/png;base64,${data.image_data}" class="max-w-full h-64 object-contain mx-auto rounded">
+                        `;
+                    }
+                    
+                    // Show download section
+                    showDownloadSection(data.filename);
+                    
+                    showAlert('Background removed successfully! Click Download to get your image.', 'success');
+                    
+                } else {
+                    showAlert(data.message || 'Background removal failed', 'error');
+                    
+                    // Reset processed preview
+                    if (processedPreview) {
+                        processedPreview.innerHTML = `
+                            <div class="text-red-400">
+                                <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                                <p class="text-sm">Processing failed</p>
+                            </div>
+                        `;
+                    }
+                }
+            } catch (error) {
+                showAlert('Background removal error: ' + error.message, 'error');
+                
+                // Reset processed preview
+                const processedPreview = document.getElementById('processedPreview');
+                if (processedPreview) {
+                    processedPreview.innerHTML = `
+                        <div class="text-red-400">
+                            <i class="fas fa-exclamation-triangle text-2xl mb-2"></i>
+                            <p class="text-sm">Processing failed</p>
+                        </div>
+                    `;
+                }
+            } finally {
+                // Reset button state
+                if (removeBgBtn && processSpinner && processIcon) {
+                    removeBgBtn.disabled = false;
+                    processSpinner.classList.add('hidden');
+                    processIcon.classList.remove('hidden');
+                    removeBgBtn.innerHTML = `
+                        <i class="fas fa-magic mr-3"></i>
+                        Remove Background
+                    `;
+                }
+            }
+        }
+
+        async function downloadImage() {
+            if (!processedImageData) {
+                showAlert('No processed image available for download.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/bg-remover/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        image_data: processedImageData,
+                        filename: processedFilename
+                    })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = processedFilename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    
+                    showAlert('Image downloaded successfully!', 'success');
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.message || 'Download failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Download error: ' + error.message, 'error');
+            }
+        }
+
+        function showDownloadSection(filename) {
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadFileName = document.getElementById('downloadFileName');
+            
+            if (downloadSection) downloadSection.classList.remove('hidden');
+            if (downloadFileName) downloadFileName.textContent = `File: ${filename}`;
+        }
+
+        function resetFileInput() {
+            const fileInput = document.getElementById('fileInput');
+            if (fileInput) fileInput.value = '';
+            
+            currentFile = null;
+            processedImageData = null;
+            processedFilename = null;
+            
+            const uploadSection = document.getElementById('uploadSection');
+            const previewSection = document.getElementById('previewSection');
+            const backgroundOptions = document.getElementById('backgroundOptions');
+            const removeBgBtn = document.getElementById('removeBgBtn');
+            const downloadSection = document.getElementById('downloadSection');
+            
+            if (uploadSection) uploadSection.classList.remove('hidden');
+            if (previewSection) previewSection.classList.add('hidden');
+            if (backgroundOptions) backgroundOptions.classList.add('hidden');
+            if (removeBgBtn) removeBgBtn.disabled = true;
+            if (downloadSection) downloadSection.classList.add('hidden');
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            if (!container) return;
+            
+            const alert = document.createElement('div');
+            
+            const typeConfig = {
+                success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', icon: 'fa-check-circle' },
+                error: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800', icon: 'fa-exclamation-circle' },
+                warning: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', icon: 'fa-exclamation-triangle' },
+                info: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', icon: 'fa-info-circle' }
+            };
+            
+            const config = typeConfig[type] || typeConfig.info;
+            
+            alert.className = `${config.bg} ${config.border} ${config.text} border rounded-lg p-4 mb-4 flex items-center`;
+            alert.innerHTML = `
+                <i class="fas ${config.icon} mr-3"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(alert);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (alert.parentNode === container) {
+                    container.removeChild(alert);
+                }
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

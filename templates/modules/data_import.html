@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Import Center - Database Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .import-section {
+            transition: all 0.3s ease;
+        }
+        .import-section:hover {
+            transform: translateY(-2px);
+        }
+        .progress-gradient {
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+            transition: all 0.5s ease;
+        }
+        .nav-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .mapping-row {
+            transition: all 0.2s ease;
+        }
+        .mapping-row:hover {
+            background-color: #f8fafc;
+        }
+        .auto-matched {
+            background-color: #f0f9ff;
+            border-color: #0ea5e9;
+        }
+        .progress-error {
+            background: #ef4444 !important;
+        }
+        .progress-warning {
+            background: #f59e0b !important;
+        }
+        .progress-success {
+            background: #10b981 !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <a href="/" class="flex items-center space-x-3 text-blue-600 hover:text-blue-700">
+                        <i class="fas fa-arrow-left"></i>
+                        <span class="font-semibold">Back to Home</span>
+                    </a>
+                    <div class="h-6 w-px bg-gray-300"></div>
+                    <i class="fas fa-file-import text-2xl text-green-600"></i>
+                    <h1 class="text-2xl font-bold text-gray-800">Data Import Center</h1>
+                </div>
+                <div class="flex space-x-2">
+                    <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-sm font-medium">
+                        <i class="fas fa-user mr-1"></i>{{ session.username }}
+                    </span>
+                    <a href="/" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center">
+                        <i class="fas fa-home mr-2"></i>Home
+                    </a>
+                    <a href="/sql-console" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center">
+                        <i class="fas fa-terminal mr-2"></i>SQL Console
+                    </a>
+                    <a href="/logout" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-semibold transition-all duration-200 flex items-center">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="max-w-6xl mx-auto">
+            <!-- Database Configuration -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8 border border-green-200">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-cog mr-3 text-green-500"></i>Import Configuration
+                </h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Select Database *</label>
+                        <select id="importDbSelect" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 bg-white">
+                            <option value="">Choose a database</option>
+                            {% for db_name in db_names %}
+                            <option value="{{ db_name }}">{{ db_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <div id="importDbStatus" class="mt-2 text-sm"></div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Target Table *</label>
+                        <select id="documentType" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 bg-white">
+                            <option value="">Select a database first</option>
+                        </select>
+                        <div class="flex items-center justify-between mt-2">
+                            <button id="refreshTablesBtn" class="bg-green-100 hover:bg-green-200 text-green-700 text-sm py-2 px-4 rounded-lg flex items-center transition-all duration-200">
+                                <i class="fas fa-sync-alt mr-2"></i> Refresh Tables
+                            </button>
+                            <span id="tableCount" class="text-sm text-gray-500 font-medium"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Import Strategy *</label>
+                        <select id="importType" class="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 bg-white">
+                            <option value="append">Insert New Records</option>
+                            <option value="update">Update Existing Records</option>
+                            <option value="replace">Replace All Records</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-50 rounded-xl border border-gray-200">
+                        <input type="checkbox" id="dontSendEmails" class="h-5 w-5 text-green-600 focus:ring-green-500 border-gray-300 rounded">
+                        <label for="dontSendEmails" class="ml-3 block text-sm font-medium text-gray-700">
+                            <i class="fas fa-envelope mr-1"></i> Disable Email Notifications
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CSV Import Section -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8 border border-blue-200 import-section">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-file-csv mr-3 text-blue-500"></i>CSV File Import
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Select CSV File *</label>
+                        <input type="file" id="csvFile" accept=".csv" class="w-full text-sm text-gray-500 file:mr-4 file:py-3 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600 transition-all duration-200">
+                    </div>
+                    <button id="importCsvBtn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-medium py-4 px-6 rounded-xl flex items-center justify-center transition-all duration-200 shadow-md">
+                        <i class="fas fa-file-import mr-3"></i> Import CSV File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Google Sheets Import Section -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8 border border-green-200 import-section">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fab fa-google-drive mr-3 text-green-500"></i>Google Sheets Import
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Google Sheets URL *</label>
+                        <input type="text" id="googleSheetsUrl" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full p-4 border-2 border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 bg-white">
+                    </div>
+                    <button id="importSheetsBtn" class="w-full bg-green-500 hover:bg-green-600 text-white font-medium py-4 px-6 rounded-xl flex items-center justify-center transition-all duration-200 shadow-md">
+                        <i class="fab fa-google-drive mr-3"></i> Import from Google Sheets
+                    </button>
+                </div>
+            </div>
+
+            <!-- Import Progress Section -->
+            <div id="progressSection" class="hidden bg-white rounded-2xl shadow-xl p-6 mb-8 border border-yellow-200">
+                <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-tasks mr-3 text-yellow-500"></i>Import Progress
+                </h2>
+                <div class="space-y-4">
+                    <div class="bg-gray-200 rounded-full h-4 shadow-inner">
+                        <div id="progressBar" class="progress-gradient h-4 rounded-full transition-all duration-500 ease-out" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between text-sm text-gray-600 font-medium">
+                        <span id="progressText">0%</span>
+                        <span id="progressMessage">Starting import...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Column Mapping Modal -->
+    <div id="columnMappingModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-2xl p-6 w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <i class="fas fa-exchange-alt mr-3 text-yellow-500"></i>Column Mapping
+                </h3>
+                <button onclick="hideColumnMappingModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div class="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle text-blue-500 mr-3 text-xl"></i>
+                    <div>
+                        <h4 class="text-blue-800 font-bold">Auto-Mapping Information</h4>
+                        <p class="text-blue-600 text-sm">Columns with matching names are automatically mapped. Blue rows indicate auto-matched columns.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-12 gap-4 mb-4 px-4 py-2 bg-gray-100 rounded-lg font-semibold text-sm text-gray-700">
+                <div class="col-span-5">Source Column (Excel/CSV)</div>
+                <div class="col-span-2 text-center">
+                    <i class="fas fa-arrow-right text-gray-400"></i>
+                </div>
+                <div class="col-span-5">Target Column (Database)</div>
+            </div>
+            
+            <div id="columnMapping" class="flex-1 overflow-y-auto space-y-2 p-2">
+                <!-- Column mapping will be populated here -->
+            </div>
+            
+            <div class="mt-6 pt-6 border-t border-gray-200 flex justify-between">
+                <button id="autoMapBtn" class="bg-green-500 hover:bg-green-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center">
+                    <i class="fas fa-bolt mr-2"></i> Auto Map All Columns
+                </button>
+                <div class="flex space-x-3">
+                    <button id="resetMappingBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center">
+                        <i class="fas fa-undo mr-2"></i> Reset Mapping
+                    </button>
+                    <button id="confirmMappingBtn" class="bg-blue-500 hover:bg-blue-600 text-white font-medium py-3 px-6 rounded-lg transition-all duration-200 flex items-center">
+                        <i class="fas fa-check mr-2"></i> Confirm & Import
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentJobId = null;
+        let progressInterval = null;
+        let availableTables = [];
+        let tableColumns = [];
+        let csvColumns = [];
+        let columnMapping = {};
+        let currentImportType = '';
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+        });
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Database selection changes
+            document.getElementById('importDbSelect').addEventListener('change', loadTablesForImport);
+            
+            // Refresh buttons
+            document.getElementById('refreshTablesBtn').addEventListener('click', refreshTables);
+            
+            // Data import
+            document.getElementById('importCsvBtn').addEventListener('click', function() {
+                prepareImport('csv');
+            });
+            document.getElementById('importSheetsBtn').addEventListener('click', function() {
+                prepareImport('sheets');
+            });
+            
+            // Column mapping
+            document.getElementById('autoMapBtn').addEventListener('click', autoMapColumns);
+            document.getElementById('resetMappingBtn').addEventListener('click', resetColumnMapping);
+            document.getElementById('confirmMappingBtn').addEventListener('click', confirmColumnMapping);
+            
+            // File input changes
+            document.getElementById('csvFile').addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    console.log('CSV file selected:', this.files[0].name);
+                }
+            });
+        }
+
+        // Show column mapping modal
+        function showColumnMappingModal() {
+            document.getElementById('columnMappingModal').classList.remove('hidden');
+        }
+
+        // Hide column mapping modal
+        function hideColumnMappingModal() {
+            document.getElementById('columnMappingModal').classList.add('hidden');
+        }
+
+        // Prepare import and show column mapping
+        async function prepareImport(sourceType) {
+            const dbName = document.getElementById('importDbSelect').value;
+            const tableName = document.getElementById('documentType').value;
+            
+            if (!dbName) {
+                showNotification('Please select a database', 'error');
+                return;
+            }
+            if (!tableName) {
+                showNotification('Please select a table', 'error');
+                return;
+            }
+            
+            // Get source columns
+            let sourceColumns = [];
+            if (sourceType === 'csv') {
+                const csvFile = document.getElementById('csvFile').files[0];
+                if (!csvFile) {
+                    showNotification('Please select a CSV file first', 'error');
+                    return;
+                }
+                sourceColumns = await getCSVColumns();
+            } else if (sourceType === 'sheets') {
+                const sheetsUrl = document.getElementById('googleSheetsUrl').value;
+                if (!sheetsUrl) {
+                    showNotification('Please enter a Google Sheets URL first', 'error');
+                    return;
+                }
+                sourceColumns = await getSampleColumnsFromSheets();
+            }
+            
+            // Get table columns
+            await loadTableColumns(dbName, tableName);
+            
+            if (sourceColumns.length === 0 || tableColumns.length === 0) {
+                showNotification('Could not load columns for mapping', 'error');
+                return;
+            }
+            
+            // Show mapping interface
+            showColumnMappingInterface(sourceColumns, tableColumns);
+            currentImportType = sourceType;
+        }
+
+        // Show enhanced column mapping interface in modal
+        function showColumnMappingInterface(sourceColumns, tableColumns) {
+            const mappingDiv = document.getElementById('columnMapping');
+            
+            let html = '';
+            sourceColumns.forEach((sourceCol, index) => {
+                const isAutoMatched = tableColumns.some(col => 
+                    col.name.toLowerCase() === sourceCol.toLowerCase()
+                );
+                
+                html += `
+                    <div class="grid grid-cols-12 gap-4 p-4 rounded-lg border mapping-row ${isAutoMatched ? 'auto-matched border-blue-200' : 'border-gray-200'}">
+                        <div class="col-span-5 flex items-center">
+                            <div class="w-full">
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Source Field</label>
+                                <div class="p-2 bg-white rounded border text-sm font-mono break-words">${sourceCol}</div>
+                            </div>
+                        </div>
+                        <div class="col-span-2 flex items-center justify-center">
+                            <i class="fas fa-arrow-right text-gray-400 text-lg"></i>
+                        </div>
+                        <div class="col-span-5">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Map to Database Field</label>
+                            <select class="column-map-select w-full p-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm" data-source="${sourceCol}">
+                                <option value="">-- Skip this column --</option>
+                                ${tableColumns.map(col => {
+                                    const isMatch = col.name.toLowerCase() === sourceCol.toLowerCase();
+                                    const selected = isMatch ? 'selected' : '';
+                                    return `<option value="${col.name}" ${selected}>${col.name} <span class="text-gray-400">(${col.type})</span></option>`;
+                                }).join('')}
+                            </select>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            mappingDiv.innerHTML = html;
+            showColumnMappingModal();
+            
+            // Show auto-mapping summary
+            const autoMappedCount = document.querySelectorAll('.auto-matched').length;
+            if (autoMappedCount > 0) {
+                showNotification(`Auto-mapped ${autoMappedCount} columns with matching names`, 'success');
+            }
+        }
+
+        // Auto-map columns with same names
+        function autoMapColumns() {
+            const selectElements = document.querySelectorAll('.column-map-select');
+            let mappedCount = 0;
+            
+            selectElements.forEach(select => {
+                const sourceCol = select.dataset.source;
+                const matchingOption = Array.from(select.options).find(option => 
+                    option.value.toLowerCase() === sourceCol.toLowerCase()
+                );
+                if (matchingOption) {
+                    select.value = matchingOption.value;
+                    
+                    // Add auto-matched styling
+                    const row = select.closest('.mapping-row');
+                    row.classList.add('auto-matched', 'border-blue-200');
+                    row.classList.remove('border-gray-200');
+                    
+                    mappedCount++;
+                }
+            });
+            
+            if (mappedCount > 0) {
+                showNotification(`Auto-mapped ${mappedCount} columns`, 'success');
+            } else {
+                showNotification('No columns could be auto-mapped', 'info');
+            }
+        }
+
+        // Reset column mapping
+        function resetColumnMapping() {
+            const selectElements = document.querySelectorAll('.column-map-select');
+            selectElements.forEach(select => {
+                select.value = '';
+                
+                // Remove auto-matched styling
+                const row = select.closest('.mapping-row');
+                const sourceCol = select.dataset.source;
+                const isAutoMatch = tableColumns.some(col => 
+                    col.name.toLowerCase() === sourceCol.toLowerCase()
+                );
+                
+                if (isAutoMatch) {
+                    row.classList.add('auto-matched', 'border-blue-200');
+                    row.classList.remove('border-gray-200');
+                } else {
+                    row.classList.remove('auto-matched', 'border-blue-200');
+                    row.classList.add('border-gray-200');
+                }
+            });
+            showNotification('Column mapping reset', 'info');
+        }
+
+        // Confirm column mapping and start import
+        function confirmColumnMapping() {
+            // Collect column mapping
+            columnMapping = {};
+            const selectElements = document.querySelectorAll('.column-map-select');
+            let mappedCount = 0;
+            
+            selectElements.forEach(select => {
+                if (select.value) {
+                    columnMapping[select.dataset.source] = select.value;
+                    mappedCount++;
+                }
+            });
+            
+            if (mappedCount === 0) {
+                showNotification('Please map at least one column before importing', 'warning');
+                return;
+            }
+            
+            hideColumnMappingModal();
+            performImport(currentImportType);
+        }
+
+        // Perform the actual import
+        async function performImport(sourceType) {
+            const dbName = document.getElementById('importDbSelect').value;
+            const tableName = document.getElementById('documentType').value;
+            
+            // Validate inputs
+            if (!dbName || !tableName) {
+                showNotification('Please select database and table', 'error');
+                return;
+            }
+
+            if (Object.keys(columnMapping).length === 0) {
+                showNotification('Please map at least one column', 'warning');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('db_name', dbName);
+            formData.append('table_name', tableName);
+            formData.append('column_mapping', JSON.stringify(columnMapping));
+            
+            let endpoint = '';
+            let buttonId = '';
+            
+            if (sourceType === 'csv') {
+                const csvFile = document.getElementById('csvFile').files[0];
+                if (!csvFile) {
+                    showNotification('Please select a CSV file', 'error');
+                    return;
+                }
+                formData.append('csv_file', csvFile);
+                endpoint = '/api/import_csv';
+                buttonId = 'importCsvBtn';
+            } else if (sourceType === 'sheets') {
+                const sheetsUrl = document.getElementById('googleSheetsUrl').value;
+                if (!sheetsUrl) {
+                    showNotification('Please enter Google Sheets URL', 'error');
+                    return;
+                }
+                formData.append('sheets_url', sheetsUrl);
+                endpoint = '/api/import_google_sheets';
+                buttonId = 'importSheetsBtn';
+            }
+            
+            // Disable button during import
+            const importBtn = document.getElementById(buttonId);
+            const originalText = importBtn.innerHTML;
+            importBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Starting...';
+            importBtn.disabled = true;
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showNotification('Import started successfully!', 'success');
+                    currentJobId = result.job_id;
+                    showProgressBar();
+                    startProgressMonitoring();
+                } else {
+                    showNotification('Error: ' + result.error, 'error');
+                }
+            } catch (error) {
+                console.error('Error during import:', error);
+                showNotification('Failed to start import: ' + error.message, 'error');
+            } finally {
+                // Re-enable button
+                importBtn.innerHTML = originalText;
+                importBtn.disabled = false;
+            }
+        }
+
+        // Get CSV columns
+        async function getCSVColumns() {
+            const csvFile = document.getElementById('csvFile').files[0];
+            if (!csvFile) return [];
+            
+            const formData = new FormData();
+            formData.append('csv_file', csvFile);
+            
+            try {
+                const response = await fetch('/api/get_csv_columns', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                return result.columns || [];
+            } catch (error) {
+                console.error('Error getting CSV columns:', error);
+                return [];
+            }
+        }
+
+        // Get sample columns from Google Sheets (for demo)
+        async function getSampleColumnsFromSheets() {
+            // In a real implementation, you would fetch actual columns from Google Sheets
+            return ['State Name', 'Census State Code', 'Is Active', 'State Code', 'State HI', 'State OD'];
+        }
+
+        // Load table columns
+        async function loadTableColumns(dbName, tableName) {
+            if (!dbName || !tableName) return [];
+            
+            try {
+                const response = await fetch(`/api/get_table_columns/${encodeURIComponent(dbName)}/${encodeURIComponent(tableName)}`);
+                const result = await response.json();
+                tableColumns = result.columns || [];
+                return tableColumns;
+            } catch (error) {
+                console.error('Error loading table columns:', error);
+                return [];
+            }
+        }
+
+        // Load tables for import
+        async function loadTablesForImport() {
+            const dbName = document.getElementById('importDbSelect').value;
+            const tableSelect = document.getElementById('documentType');
+            const tableCount = document.getElementById('tableCount');
+            
+            if (!dbName) {
+                tableSelect.innerHTML = '<option value="">Select a database first</option>';
+                tableCount.textContent = '';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/get_tables/${encodeURIComponent(dbName)}`);
+                const result = await response.json();
+                
+                if (result.error) {
+                    tableSelect.innerHTML = `<option value="">Error: ${result.error}</option>`;
+                    tableCount.textContent = '0 tables';
+                } else {
+                    tableSelect.innerHTML = '<option value="">Select a table</option>';
+                    result.tables.forEach(table => {
+                        tableSelect.innerHTML += `<option value="${table}">${table}</option>`;
+                    });
+                    tableCount.textContent = `${result.tables.length} tables available`;
+                    availableTables = result.tables;
+                }
+            } catch (error) {
+                tableSelect.innerHTML = '<option value="">Error loading tables</option>';
+                tableCount.textContent = '0 tables';
+            }
+        }
+
+        // Refresh tables
+        function refreshTables() {
+            loadTablesForImport();
+            showNotification('Tables refreshed', 'info');
+        }
+
+        // Show progress bar
+        function showProgressBar() {
+            const progressSection = document.getElementById('progressSection');
+            progressSection.classList.remove('hidden');
+        }
+
+        // Enhanced progress monitoring with error handling
+        function startProgressMonitoring() {
+            if (progressInterval) {
+                clearInterval(progressInterval);
+            }
+            
+            let errorCount = 0;
+            const maxErrorCount = 10;
+            
+            progressInterval = setInterval(async () => {
+                if (!currentJobId) return;
+                
+                try {
+                    const response = await fetch(`/api/import_progress/${currentJobId}`);
+                    const progressData = await response.json();
+                    
+                    updateProgressBar(progressData.progress, progressData.message);
+                    
+                    // Reset error count on successful progress update
+                    errorCount = 0;
+                    
+                    if (progressData.progress >= 100) {
+                        clearInterval(progressInterval);
+                        showNotification('Import completed successfully!', 'success');
+                        setTimeout(() => {
+                            document.getElementById('progressSection').classList.add('hidden');
+                            resetImportForm();
+                        }, 3000);
+                    } else if (progressData.progress === 0 && progressData.message.includes('Error')) {
+                        // Show error immediately
+                        clearInterval(progressInterval);
+                        showNotification(progressData.message, 'error');
+                        setTimeout(() => {
+                            document.getElementById('progressSection').classList.add('hidden');
+                        }, 5000);
+                    }
+                } catch (error) {
+                    console.error('Error fetching progress:', error);
+                    errorCount++;
+                    
+                    if (errorCount >= maxErrorCount) {
+                        clearInterval(progressInterval);
+                        showNotification('Failed to monitor import progress', 'error');
+                        setTimeout(() => {
+                            document.getElementById('progressSection').classList.add('hidden');
+                        }, 3000);
+                    }
+                }
+            }, 1000);
+        }
+
+        // Update progress bar with better visual feedback
+        function updateProgressBar(progress, message) {
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+            const progressMessage = document.getElementById('progressMessage');
+            
+            progressBar.style.width = `${progress}%`;
+            progressText.textContent = `${progress}%`;
+            progressMessage.textContent = message;
+            
+            // Change color based on progress and status
+            const progressBarElement = document.getElementById('progressBar');
+            progressBarElement.classList.remove('progress-error', 'progress-warning', 'progress-success');
+            
+            if (progress === 0 && message.includes('Error')) {
+                progressBarElement.classList.add('progress-error');
+            } else if (progress < 50) {
+                progressBarElement.classList.add('progress-warning');
+            } else if (progress < 100) {
+                // Keep gradient for middle stages
+                progressBarElement.style.background = 'linear-gradient(90deg, #f59e0b, #3b82f6)';
+            } else {
+                progressBarElement.classList.add('progress-success');
+            }
+        }
+
+        // Reset import form after completion
+        function resetImportForm() {
+            document.getElementById('csvFile').value = '';
+            document.getElementById('googleSheetsUrl').value = '';
+            columnMapping = {};
+        }
+
+        // Show notification
+        function showNotification(message, type = 'info') {
+            const existingNotifications = document.querySelectorAll('.custom-notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            const colors = {
+                success: 'bg-green-500',
+                error: 'bg-red-500',
+                warning: 'bg-yellow-500',
+                info: 'bg-blue-500'
+            };
+            
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-exclamation-circle',
+                warning: 'fa-exclamation-triangle',
+                info: 'fa-info-circle'
+            };
+            
+            const notification = document.createElement('div');
+            notification.className = `custom-notification fixed top-4 right-4 ${colors[type]} text-white p-4 rounded-lg shadow-lg z-50 transform transition-transform duration-300 translate-x-full`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas ${icons[type]} mr-3"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.remove('translate-x-full');
+            }, 10);
+            
+            setTimeout(() => {
+                notification.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 5000);
+        }
+    </script>
+</body>
+</html>

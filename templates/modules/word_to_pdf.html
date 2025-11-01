@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word to PDF - Multi Tools</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-orange-50 to-red-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header with Back Button -->
+        <div class="flex justify-between items-center mb-8">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl shadow-lg flex items-center justify-center mr-4">
+                    <i class="fas fa-file-word text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Word to PDF Converter</h1>
+                    <p class="text-gray-600">Convert Word documents to PDF with perfect formatting</p>
+                </div>
+            </div>
+            <a href="{{ url_for('index') }}" 
+               class="bg-white text-orange-600 px-6 py-3 rounded-lg font-semibold hover:bg-orange-50 transition-colors duration-200 border border-orange-200 flex items-center">
+                <i class="fas fa-arrow-left mr-2"></i>
+                Back to Home
+            </a>
+        </div>
+
+        <div class="max-w-4xl mx-auto">
+            <!-- Main Converter Card -->
+            <div class="bg-white rounded-2xl shadow-xl border border-orange-100 overflow-hidden">
+                <div class="bg-gradient-to-r from-orange-500 to-orange-600 px-6 py-4">
+                    <h2 class="text-xl font-semibold text-white flex items-center justify-between">
+                        <span>
+                            <i class="fas fa-file-export mr-3"></i>
+                            Convert Word to PDF
+                        </span>
+                        <span class="text-sm bg-orange-400 px-2 py-1 rounded-full">PRO</span>
+                    </h2>
+                </div>
+                
+                <div class="p-6">
+                    <!-- File Upload Area -->
+                    <div class="mb-8">
+                        <label class="block text-sm font-medium text-gray-700 mb-4">Upload Word Document</label>
+                        <div class="border-2 border-dashed border-orange-200 rounded-xl p-8 text-center hover:border-orange-300 transition-colors duration-200 bg-orange-50/50">
+                            <i class="fas fa-file-word text-orange-400 text-4xl mb-4"></i>
+                            <p class="text-gray-600 mb-2 text-lg">Drag & drop your Word document here</p>
+                            <p class="text-sm text-gray-500 mb-6">Supports .doc, .docx, .docm, .dot, .dotx files</p>
+                            
+                            <input type="file" id="fileInput" accept=".doc,.docx,.docm,.dot,.dotx" class="hidden">
+                            <button onclick="document.getElementById('fileInput').click()" 
+                                    class="bg-orange-500 text-white px-8 py-3 rounded-lg font-semibold hover:bg-orange-600 transition-colors duration-200 text-lg">
+                                <i class="fas fa-folder-open mr-2"></i>
+                                Choose Word File
+                            </button>
+                            
+                            <p class="text-xs text-gray-500 mt-4">Maximum file size: 50MB</p>
+                        </div>
+                    </div>
+
+                    <!-- File Info -->
+                    <div id="fileInfo" class="hidden mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">File Information</h3>
+                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                            <div class="grid grid-cols-2 gap-4 text-sm">
+                                <div>
+                                    <span class="font-semibold text-gray-700">Filename:</span>
+                                    <span id="fileName" class="text-gray-600 ml-2"></span>
+                                </div>
+                                <div>
+                                    <span class="font-semibold text-gray-700">Size:</span>
+                                    <span id="fileSize" class="text-gray-600 ml-2"></span>
+                                </div>
+                                <div>
+                                    <span class="font-semibold text-gray-700">Type:</span>
+                                    <span id="fileType" class="text-gray-600 ml-2">Word Document</span>
+                                </div>
+                                <div>
+                                    <span class="font-semibold text-gray-700">Status:</span>
+                                    <span id="fileStatus" class="text-orange-600 font-semibold ml-2">Ready for conversion</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Convert Button -->
+                    <div class="mb-6">
+                        <button onclick="convertToPdf()" 
+                                id="convertBtn"
+                                class="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-4 rounded-lg font-semibold text-lg hover:from-orange-600 hover:to-orange-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none">
+                            <i class="fas fa-sync-alt mr-3 animate-spin hidden" id="convertSpinner"></i>
+                            <i class="fas fa-file-pdf mr-3" id="convertIcon"></i>
+                            Convert to PDF
+                        </button>
+                    </div>
+
+                    <!-- Download Button -->
+                    <div id="downloadSection" class="hidden mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">Download PDF</h3>
+                        <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <i class="fas fa-check-circle text-green-500 text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-semibold text-green-800">Conversion Successful!</p>
+                                        <p class="text-sm text-green-600" id="downloadFileName">Your PDF is ready for download</p>
+                                    </div>
+                                </div>
+                                <button onclick="downloadPdf()" 
+                                        class="bg-green-500 text-white px-6 py-2 rounded-lg font-semibold hover:bg-green-600 transition-colors duration-200 flex items-center">
+                                    <i class="fas fa-download mr-2"></i>
+                                    Download PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alert Container -->
+                    <div id="alertContainer"></div>
+
+                    <!-- Features & Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-blue-900 mb-3 flex items-center">
+                                <i class="fas fa-check-circle mr-2"></i>
+                                Conversion Features
+                            </h4>
+                            <ul class="text-sm text-blue-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Preserves formatting and layout
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Maintains images and tables
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    High-quality PDF output
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-check text-blue-500 mr-2 text-xs"></i>
+                                    Fast conversion process
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-amber-900 mb-3 flex items-center">
+                                <i class="fas fa-lightbulb mr-2"></i>
+                                Pro Tips
+                            </h4>
+                            <ul class="text-sm text-amber-800 space-y-2">
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Best for .docx format
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Complex layouts may take longer
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Ensure Word is installed on server
+                                </li>
+                                <li class="flex items-center">
+                                    <i class="fas fa-info-circle text-amber-500 mr-2 text-xs"></i>
+                                    Check PDF for formatting accuracy
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Supported Formats -->
+                    <div class="mt-6 bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <h4 class="font-semibold text-gray-900 mb-2 flex items-center">
+                            <i class="fas fa-file-alt mr-2"></i>
+                            Supported Word Formats
+                        </h4>
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-2 text-sm">
+                            <div class="text-center bg-white rounded border border-gray-300 py-2">
+                                <div class="font-semibold text-orange-600">.DOC</div>
+                                <div class="text-gray-500 text-xs">Word 97-2003</div>
+                            </div>
+                            <div class="text-center bg-white rounded border border-gray-300 py-2">
+                                <div class="font-semibold text-orange-600">.DOCX</div>
+                                <div class="text-gray-500 text-xs">Word 2007+</div>
+                            </div>
+                            <div class="text-center bg-white rounded border border-gray-300 py-2">
+                                <div class="font-semibold text-orange-600">.DOCM</div>
+                                <div class="text-gray-500 text-xs">Macro-enabled</div>
+                            </div>
+                            <div class="text-center bg-white rounded border border-gray-300 py-2">
+                                <div class="font-semibold text-orange-600">.DOT</div>
+                                <div class="text-gray-500 text-xs">Template</div>
+                            </div>
+                            <div class="text-center bg-white rounded border border-gray-300 py-2">
+                                <div class="font-semibold text-orange-600">.DOTX</div>
+                                <div class="text-gray-500 text-xs">Template</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Navigation -->
+            <div class="text-center mt-8">
+                <a href="{{ url_for('index') }}" 
+                   class="inline-flex items-center text-orange-600 hover:text-orange-700 font-semibold text-lg">
+                    <i class="fas fa-home mr-2"></i>
+                    Back to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentFile = null;
+        let convertedPdfData = null;
+        let convertedFilename = null;
+
+        // File upload handling
+        document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+
+        async function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            const allowedExtensions = ['.doc', '.docx', '.docm', '.dot', '.dotx'];
+            const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+            
+            if (!allowedExtensions.includes(fileExt)) {
+                showAlert('Please select a valid Word document (.doc, .docx, .docm, .dot, .dotx).', 'error');
+                return;
+            }
+
+            try {
+                showAlert('Validating file...', 'info');
+                
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch('/word-to-pdf/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    currentFile = file;
+                    convertedPdfData = null;
+                    convertedFilename = null;
+                    displayFileInfo(file, data.size);
+                    hideDownloadSection();
+                    showAlert('File validated and ready for conversion!', 'success');
+                } else {
+                    showAlert(data.message, 'error');
+                    resetFileInput();
+                }
+            } catch (error) {
+                showAlert('Error validating file: ' + error.message, 'error');
+                resetFileInput();
+            }
+        }
+
+        function displayFileInfo(file, size) {
+            const fileInfo = document.getElementById('fileInfo');
+            const fileName = document.getElementById('fileName');
+            const fileSize = document.getElementById('fileSize');
+            const fileStatus = document.getElementById('fileStatus');
+
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(size);
+            fileStatus.textContent = 'Ready for conversion';
+            fileStatus.className = 'text-orange-600 font-semibold ml-2';
+
+            fileInfo.classList.remove('hidden');
+            
+            // Enable convert button
+            document.getElementById('convertBtn').disabled = false;
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        async function convertToPdf() {
+            if (!currentFile) {
+                showAlert('Please select a Word document first.', 'warning');
+                return;
+            }
+
+            const convertBtn = document.getElementById('convertBtn');
+            const convertSpinner = document.getElementById('convertSpinner');
+            const convertIcon = document.getElementById('convertIcon');
+
+            try {
+                // Show loading state
+                convertBtn.disabled = true;
+                convertSpinner.classList.remove('hidden');
+                convertIcon.classList.add('hidden');
+                convertBtn.innerHTML = 'Converting...';
+
+                // Update status
+                document.getElementById('fileStatus').textContent = 'Converting...';
+                document.getElementById('fileStatus').className = 'text-blue-600 font-semibold ml-2';
+
+                const formData = new FormData();
+                formData.append('file', currentFile);
+
+                const response = await fetch('/word-to-pdf/convert', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    convertedPdfData = data.pdf_data;
+                    convertedFilename = data.filename;
+                    
+                    // Show download section
+                    showDownloadSection(data.filename);
+                    
+                    // Update status
+                    document.getElementById('fileStatus').textContent = 'Conversion completed';
+                    document.getElementById('fileStatus').className = 'text-green-600 font-semibold ml-2';
+                    
+                    showAlert('PDF converted successfully! Click Download PDF to get your file.', 'success');
+                    
+                } else {
+                    showAlert(data.message || 'Conversion failed', 'error');
+                    
+                    // Update status
+                    document.getElementById('fileStatus').textContent = 'Conversion failed';
+                    document.getElementById('fileStatus').className = 'text-red-600 font-semibold ml-2';
+                }
+            } catch (error) {
+                showAlert('Conversion error: ' + error.message, 'error');
+                
+                // Update status
+                document.getElementById('fileStatus').textContent = 'Conversion failed';
+                document.getElementById('fileStatus').className = 'text-red-600 font-semibold ml-2';
+            } finally {
+                // Reset button state
+                convertBtn.disabled = false;
+                convertSpinner.classList.add('hidden');
+                convertIcon.classList.remove('hidden');
+                convertBtn.innerHTML = `
+                    <i class="fas fa-file-pdf mr-3"></i>
+                    Convert to PDF
+                `;
+            }
+        }
+
+        async function downloadPdf() {
+            if (!convertedPdfData) {
+                showAlert('No PDF data available for download.', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch('/word-to-pdf/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        pdf_data: convertedPdfData,
+                        filename: convertedFilename
+                    })
+                });
+
+                if (response.ok) {
+                    const blob = await response.blob();
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = convertedFilename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    
+                    showAlert('PDF downloaded successfully!', 'success');
+                } else {
+                    const errorData = await response.json();
+                    showAlert(errorData.message || 'Download failed', 'error');
+                }
+            } catch (error) {
+                showAlert('Download error: ' + error.message, 'error');
+            }
+        }
+
+        function showDownloadSection(filename) {
+            const downloadSection = document.getElementById('downloadSection');
+            const downloadFileName = document.getElementById('downloadFileName');
+            
+            downloadFileName.textContent = `File: ${filename}`;
+            downloadSection.classList.remove('hidden');
+        }
+
+        function hideDownloadSection() {
+            const downloadSection = document.getElementById('downloadSection');
+            downloadSection.classList.add('hidden');
+        }
+
+        function resetFileInput() {
+            document.getElementById('fileInput').value = '';
+            currentFile = null;
+            convertedPdfData = null;
+            convertedFilename = null;
+            document.getElementById('fileInfo').classList.add('hidden');
+            document.getElementById('convertBtn').disabled = true;
+            hideDownloadSection();
+        }
+
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            
+            const typeConfig = {
+                success: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-800', icon: 'fa-check-circle' },
+                error: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-800', icon: 'fa-exclamation-circle' },
+                warning: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', icon: 'fa-exclamation-triangle' },
+                info: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', icon: 'fa-info-circle' }
+            };
+            
+            const config = typeConfig[type] || typeConfig.info;
+            
+            alert.className = `${config.bg} ${config.border} ${config.text} border rounded-lg p-4 mb-4 flex items-center`;
+            alert.innerHTML = `
+                <i class="fas ${config.icon} mr-3"></i>
+                <span>${message}</span>
+            `;
+            
+            container.appendChild(alert);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                alert.remove();
+            }, 5000);
+        }
+
+        // Drag and drop functionality
+        const dropZone = document.querySelector('input[type="file"]').parentElement;
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults(e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.add('border-orange-400', 'bg-orange-100');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropZone.addEventListener(eventName, () => {
+                dropZone.classList.remove('border-orange-400', 'bg-orange-100');
+            }, false);
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                handleFileUpload({ target: { files: files } });
+            }
+        }, false);
+
+        // Initialize
+        document.getElementById('convertBtn').disabled = true;
+    </script>
+</body>
+</html>
